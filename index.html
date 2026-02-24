@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Written Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 750px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.02); }
+        .btn-yes { background: var(--success); width: 45%; margin: 5px; }
+        .btn-no { background: var(--error); width: 45%; margin: 5px; }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.6; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 12px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+        
+        .essay-area { width: 95%; height: 150px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: inherit; font-size: 1rem; margin-bottom: 15px; resize: vertical; background: #fafafa; }
+        .essay-area:focus { border-color: var(--primary); outline: none; background: #fff; }
+        
+        .model-answer-box { display: none; background: #e8f4f8; border-left: 5px solid var(--primary); padding: 20px; margin-top: 20px; text-align: left; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Written Exam</h3>
+        <p>20 Questions | Based ONLY on Lecture Notes</p>
+        <p style="font-size:0.8rem; color:#777;">90 Seconds per Question</p>
+        <button class="btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <span id="q-type" class="badge">Question Type</span>
+        <div class="question-box" id="question-text"></div>
+        
+        <textarea class="essay-area" id="user-input" placeholder="Type your answer here... (Self-check mode)"></textarea>
+        
+        <button id="show-model-btn" class="btn" onclick="showModelAnswer()">👁️ Show Model Answer</button>
+        
+        <div id="model-answer-display" class="model-answer-box">
+            <strong>📝 Model Answer (From Lecture):</strong><br>
+            <span id="model-text"></span>
+        </div>
+        
+        <div id="self-grade-section" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <p style="font-weight:600; margin-bottom:10px;">Compare your answer. Did you get the key points?</p>
+            <div style="display:flex; justify-content:center;">
+                <button class="btn btn-yes" onclick="grade(true)">✅ Yes (Correct)</button>
+                <button class="btn btn-no" onclick="grade(false)">❌ No (Incorrect)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "Pharmacodynamics I"; 
+
+    const essayQuestions = [
+        { 
+            question: "Define Pharmacodynamics according to the provided lecture text.", 
+            modelAnswer: "Pharmacodynamics is what the drug does to the body. It is the study of biological and therapeutic effect of drugs and their mechanism of action. (Page 1)", 
+            type: "Define" 
+        },
+        { 
+            question: "Enumerate the four main mechanisms of drug action (main targets for drug action).", 
+            modelAnswer: "1. Receptors\n2. Ion channels\n3. Enzymes\n4. Carrier molecules (Page 1)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Define 'Receptors' and 'Ligand'.", 
+            modelAnswer: "Receptors: protein macromolecules on the surface or within the cell that combine chemically with small molecules (ligands) and produce physiological regulatory functions.\nLigand: is any molecule that can combine with the receptors. (Page 1)", 
+            type: "Define" 
+        },
+        { 
+            question: "List the three types of drug-receptor bonds mentioned in the text.", 
+            modelAnswer: "1. Hydrogen\n2. Ionic\n3. Covalent (Page 1)", 
+            type: "List" 
+        },
+        { 
+            question: "Describe the structure and response characteristics of Ion channel-linked receptors.", 
+            modelAnswer: "The receptor is an ion channel consisting of 5 transmembrane subunits. Binding of the agonist to the extracellular part causes opening of the channel for a specific ion. The response is very fast and their duration is very short. (Page 2)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Enumerate the four main types of receptors discussed in the lecture.", 
+            modelAnswer: "1. Ion channel-linked receptors (direct ligand-gated ion channels)\n2. G-protein linked receptors\n3. Tyrosine kinase linked receptors\n4. Intracellular receptors (Page 2)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Explain the activation mechanism of Tyrosine kinase linked receptors.", 
+            modelAnswer: "The receptor consists of 2 large domains (extracellular and intracellular TK-binding). Binding of the agonist to the binding domain causes activation of the intracellular domain to activate TK enzyme, which leads to activation of several proteins (signaling proteins). Example: Insulin receptors. (Page 3)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "List the defining characteristics and examples of Intracellular receptors.", 
+            modelAnswer: "Located inside the cell (cytoplasm, nucleus, or mitochondria). They regulate transcription of genes. Their agonist must enter inside the cell to reach them. Their response is slow & their effect persists for a long time. Examples: corticosteroid, thyroxin, sex hormones. (Page 4)", 
+            type: "List" 
+        },
+        { 
+            question: "Define 'Partial agonist' and explain its behavior in the presence of a full agonist.", 
+            modelAnswer: "A partial agonist gives submaximal response even at full concentration (never gives E max). In the presence of the full agonist, the partial agonist acts as an inhibitor. (Page 5)", 
+            type: "Define" 
+        },
+        { 
+            question: "Differentiate between 'Affinity' and 'Efficacy'.", 
+            modelAnswer: "Affinity is the empathy of the receptor to the ligand; it determines the number of receptors occupied by the drug.\nEfficacy is the ability of a drug to produce a response (effect) after binding to the receptor. (Page 5)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Compare 'Graded response' and 'Quantal response' based on the text.", 
+            modelAnswer: "Graded response: The response is increased proportionally to the dose of the agonist (e.g., response of the heart to adrenaline).\nQuantal response: The response does not increase proportionally to the agonist but it is an all-or-none response (e.g., prevention of convulsions by antiepileptic drugs). (Page 6)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Define ED50 (Effective Dose) and explain its relation to drug potency.", 
+            modelAnswer: "ED50 is the dose of the drug that gives 50% of the Emax, OR the dose that gives the desired effect in 50% of a test population. A drug that gives ED50 by smaller doses is described as a 'potent' drug. (Page 8)", 
+            type: "Define" 
+        },
+        { 
+            question: "Write the formula for the Therapeutic Index (T.I.) and explain its clinical significance.", 
+            modelAnswer: "Formula: T.I. = LD50 / ED50. It is a measure of the margin of safety of a given drug. Drugs with high TI are more safe for clinical use. (Page 8-9)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Give Reason: A drug like Warfarin requires careful therapeutic monitoring.", 
+            modelAnswer: "Because it has a narrow safety margin, meaning there is low difference between the dose of a drug that produces the desired effect and the dose that produces a toxic effect. (Page 9)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "Enumerate the four main types of antagonism.", 
+            modelAnswer: "1. Pharmacological antagonism (Pharmacodynamic & Pharmacokinetic)\n2. Physical antagonism\n3. Chemical antagonism\n4. Physiological antagonism (Page 10)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Define Pharmacokinetic antagonism.", 
+            modelAnswer: "Antagonism that occurs at the level of absorption, distribution, metabolism, or excretion. (Page 10)", 
+            type: "Define" 
+        },
+        { 
+            question: "Differentiate between Competitive and Noncompetitive antagonist.", 
+            modelAnswer: "Competitive antagonist: The antagonist binds to the same site of the agonist on the receptor.\nNoncompetitive antagonist: The antagonist binds to another site on the receptor and prevents the action of the agonist. (Page 10)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Clinical Case: A patient has been given an antagonist, and the doctor attempts to overcome the inhibition by giving massive doses of an agonist, but it fails. What specific type of antagonism causes this?", 
+            modelAnswer: "Irreversible antagonism. It makes a very strong bond (covalent) with the receptor so you cannot overcome the inhibition by increasing the dose of the agonist. (Page 11)", 
+            type: "Clinical Case" 
+        },
+        { 
+            question: "Give Reason: Protamine is used for the treatment of heparin overdose.", 
+            modelAnswer: "Because it is a physical antagonism: protamine carries a positive (+ve) charge while heparin carries a negative (-ve) charge (antagonism between two drugs carrying opposite charges). (Page 11)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "Clinical Case: Adrenaline is given during anaphylactic shock to counteract histamine. How does this act as a Physiological antagonist?", 
+            modelAnswer: "They produce opposite effects by acting on different receptors. Histamine causes hypotension and bronchoconstriction via H1 receptors, while adrenaline causes hypertension and bronchodilation through adrenergic alpha & beta receptors. (Page 11)", 
+            type: "Clinical Case" 
+        }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 90; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= essayQuestions.length) {
+            showResults();
+            return;
+        }
+        
+        document.getElementById('model-answer-display').style.display = 'none';
+        document.getElementById('self-grade-section').style.display = 'none';
+        document.getElementById('show-model-btn').style.display = 'inline-block';
+        document.getElementById('user-input').value = "";
+        
+        const q = essayQuestions[currentIndex];
+        document.getElementById('q-type').innerText = q.type;
+        document.getElementById('question-text').innerText = (currentIndex + 1) + ". " + q.question;
+        document.getElementById('progress').style.width = ((currentIndex / essayQuestions.length) * 100) + "%";
+        
+        startTimer();
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                showModelAnswer(); 
+            }
+        }, 1000);
+    }
+
+    function showModelAnswer() {
+        clearInterval(timer);
+        const q = essayQuestions[currentIndex];
+        document.getElementById('model-text').innerText = q.modelAnswer;
+        document.getElementById('model-answer-display').style.display = 'block';
+        document.getElementById('self-grade-section').style.display = 'block';
+        document.getElementById('show-model-btn').style.display = 'none';
+    }
+
+    function grade(isCorrect) {
+        if (isCorrect) {
+            score++;
+            playSound('correct');
+        } else {
+            playSound('wrong');
+        }
+        currentIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / essayQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the Written Exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${essayQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
